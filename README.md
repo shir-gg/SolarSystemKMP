@@ -51,3 +51,10 @@ Explore the wonders of our solar system! Discover detailed information about eac
   <img src="readme-images/web-mobile/planets.png" height=600>
   <img src="readme-images/web-mobile/planet-detail.png" height=600>
 </p>
+
+## 🔄 Update
+Now you can read about the developers
+<p align="center">
+  <img src="readme-images/MainScreen.png" height=600>
+  <img src="readme-images/AboutScreen.png" height=600>
+</p>
