@@ -8,12 +8,25 @@ class PlanetsRepositoryImpl(
     private val service: PlanetsService,
 ) : PlanetsRepository {
 
-    override fun getPlanets(): List<Planet> {
-        return service.getPlanets()
+    override fun getPlanets(): Result<List<Planet>> {
+        return runCatching {
+            //throw RuntimeException()
+            val planets = service.getPlanets()
+            if (planets.isEmpty()) {
+                throw IllegalStateException("Не удалось загрузить планеты: список пуст")
+            }
+            planets
+        }
     }
 
-    override fun getPlanetById(planetId: Int): Planet? {
-       return service.getPlanetById(planetId)
+    override fun getPlanetById(planetId: Int): Result<Planet?> {
+        return runCatching {
+            val planet = service.getPlanetById(planetId)
+            if (planet == null) {
+                throw NoSuchElementException("Планета с id $planetId не найдена")
+            }
+            planet
+        }
     }
-
 }
+

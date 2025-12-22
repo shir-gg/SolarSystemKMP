@@ -45,17 +45,56 @@ import getPlatform
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import planets.domain.domain.Planet
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 
-@OptIn(ExperimentalSharedTransitionApi::class)
+
+@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SharedTransitionScope.PlanetsScreen(
     modifier: Modifier = Modifier,
     animatedVisibilityScope: AnimatedVisibilityScope,
     navigateToPlanetDetailScreen: (Int) -> Unit,
+    navigateToAboutScreen: () -> Unit = {}
 ) {
 
     val planetsViewModel = koinInject<PlanetsViewModel>()
     val state by planetsViewModel.state.collectAsState()
+
+    if (state.errorMessage != null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text(
+                    text = "Ошибка загрузки",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = androidx.compose.ui.graphics.Color.Red
+                )
+                Spacer(modifier = Modifier.padding(vertical = 8.dp))
+                Text(
+                    text = state.errorMessage ?: "Неизвестная ошибка",
+                    fontSize = 16.sp,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.padding(vertical = 12.dp))
+                OutlinedButton(
+                    onClick = { planetsViewModel.reloadPlanets() }
+                ) {
+                    Text("Повторить попытку")
+                }
+            }
+        }
+        return
+    }
 
     val pagerState = rememberPagerState { state.planets.size }
     val scope = rememberCoroutineScope()
@@ -63,7 +102,21 @@ fun SharedTransitionScope.PlanetsScreen(
     val windowAdaptiveInfo = currentWindowAdaptiveInfo()
     val isCompacted = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.COMPACT
 
-    Scaffold { paddingValues ->
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Солнечная система") },
+                actions = {
+                    IconButton(onClick = navigateToAboutScreen) {
+                        Icon(
+                            imageVector = Icons.Filled.Info,
+                            contentDescription = "О приложении"
+                        )
+                    }
+                }
+            )
+        }
+    ) { paddingValues ->
 
         Box(
             modifier = modifier
